@@ -18,6 +18,8 @@ $rulePath = Join-Path $env:USERPROFILE '.gemini/AGENTS.md'
 $destination = Join-Path $env:USERPROFILE '.gemini/config/skills'
 ```
 
+若本机同时使用 Codex，也可在 `~/.gemini/config/skills.json` 的 `entries` 中指向已有的 `CODEX_HOME/skills` 目录，并用 `include_only` 白名单声明共享加载的技能名，避免多端重复维护同一份技能目录。2026-12-07 在 Windows 11 本机实测，通过该白名单追加外部标准 `SKILL.md` 技能（如 `nature-figure`）后配置校验与元数据解析均通过；新会话原生发现与项目写回仍按下方步骤实机核对。
+
 ## 首次实机验收
 
 1. 打开用时小报工作副本，确认全局与项目规则可读，示例 Skill 出现在原生列表中。

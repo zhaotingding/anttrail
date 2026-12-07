@@ -96,6 +96,8 @@ Add-Content -LiteralPath (Join-Path $demo 'runs.csv') -Value 'ash,done,0' -Encod
 | [server-training](skills/server-training/SKILL.md) | 文献驱动的方法设计、对照、训练运行与方向判断 | “结合现有负结果，找两个能区分下一步方向的实验。” |
 | [project-knowledge-maintenance](skills/project-knowledge-maintenance/SKILL.md) | 沉淀已验证项目经验、整理索引与受控的跨项目推广 | “把这次验证过的恢复方法补进现有项目 Skill。” |
 
+外部推荐 Skill 仅以来源链接收录，不随本仓库分发源码。例如科研配图与学术示意图技能 `nature-figure` 来自 [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills)（仓库路径 `skills/nature-figure`，采用 [Apache-2.0](https://github.com/Yuan1z0825/nature-skills/blob/main/LICENSE) 许可），可按原仓库说明单独获取并放入同一 Skill 父目录。
+
 接入新客户端时，在 `clients/` 记录它的规则与技能入口、个人与项目作用域，以及需要的宿主专属设置。在同一示例上分别验证发现、实际读取、写回和新会话接手，再补兼容表。贡献者可通过 [Issues](https://github.com/zhaotingding/anttrail/issues) 附客户端版本、复现步骤和脱敏后的观察结果。
 
 ## 署名与交流
