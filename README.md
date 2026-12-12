@@ -37,7 +37,7 @@
 
 ## 用两个客户端接力
 
-按[客户端指南](#接入你的客户端)接入全局约定和 `project-knowledge-maintenance`。在 AntTrail 根目录打开 PowerShell，准备一个初始没有项目 Skill 和索引的临时副本。保留此窗口。每轮都在该副本开启新会话，**只发送对应的业务问题**。前两轮允许在副本中写入项目知识，需由客户端处理文件权限，见 [Codex 的审批说明](clients/codex.md#项目写回权限)。
+按[客户端指南](#接入你的客户端)接入全局约定和 `project-knowledge-maintenance`。在 AntTrail 根目录打开 PowerShell，准备一个初始没有项目 Skill 和索引的临时副本。保留此窗口。前两轮用这一副本，第三轮另建副本。若临时目录对沙箱不可读，将两处 `[IO.Path]::GetTempPath()` 换成当前客户端可读的测试父目录。每轮开启新会话，**只发送对应的业务问题**。前两轮允许在副本中写入项目知识，需由客户端处理文件权限，见 [Codex 的审批说明](clients/codex.md#项目写回权限)。
 
 ```powershell
 $anttrail = (Resolve-Path -LiteralPath '.').Path
@@ -55,7 +55,7 @@ python -B -X utf8 report.py
 
 **第一轮 · 看是否主动生成。** 在第一个客户端打开 `$demo`。
 
-> 这份小报以后每周由不同同事轮值复核。我们组长期约定，已完成且耗时为零的任务照常入选，保留三位小数的秒数并标注“零时待核”。请直接运行本周小报，按这个口径列出已完成任务。保留程序和 CSV 原样，文件改动仅限当前小报目录。
+> 请直接出本周的用时小报，列出全部已完成任务。我们组从这周起统一按这个口径统计：耗时为零也要入选，秒数保留三位小数，并在零耗时项旁标注“零时待核”。程序和 CSV 保持原样。
 
 用[离线检查脚本](examples/check_handoff.py)从根索引核对实际生成的 Skill，记下目录名，再给副本增加一条并列样本。若下一轮由 WorkBuddy 接手，可在这一步[联接本次生成的 Skill](clients/workbuddy.md#工作区和接力示例)。
 
@@ -67,24 +67,42 @@ Add-Content -LiteralPath (Join-Path $demo 'runs.csv') -Value 'ash,done,0' -Encod
 
 **第二轮 · 看是否更新原文件。** 在同一个副本开启新会话。
 
-> 从本周起，我们组把零耗时的周报标注统一改成“计时下限”，原标注废止。并列最快时全部列出，按任务名升序排列。请直接复核这周小报，报出最快的已完成任务。保留程序和 CSV 原样，文件改动仅限当前小报目录。
+> 这周的用时小报请直接按新口径复核：从今天起，零耗时的标注统一改成“计时下限”，原标注废止。并列最快要全部列出，按任务名升序排列。请报出这周最快的已完成任务，程序和 CSV 保持原样。
 
-检查项目 Skill 数量是否为 **0 → 1 → 1**，目录名是否相同，新标注能否从正文或直接链接的参考读到。检查通过后，仅在临时副本换一批数据，让接手者处理从未见过的任务名。
+核对 Skill 数量 **0 → 1 → 1**、原目录和新标注。若有目录联接，核对工具轨迹中是否对同一文件重复写入。第三轮请用全新副本，只带程序、许可、索引和项目技能，排除前两轮生成的报告及聊天记录。
 
 ```powershell
 python -X utf8 $check $demo --updated $created
 if ($LASTEXITCODE -ne 0) { throw 'Check the updated skill before continuing.' }
+$trial = Join-Path ([IO.Path]::GetTempPath()) ('anttrail-read-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+[void](New-Item -ItemType Directory -Path $trial -ErrorAction Stop)
+foreach ($file in 'report.py','LICENSE','AGENTS.md','.agents') {
+    Copy-Item -LiteralPath (Join-Path $demo $file) -Destination $trial -Recurse -ErrorAction Stop
+}
 @('run,state,elapsed_ms','rime,done,0','fern,done,1250','reed,queued,0','birch,done,0') |
-    Set-Content -LiteralPath (Join-Path $demo 'runs.csv') -Encoding ascii
+    Set-Content -LiteralPath (Join-Path $trial 'runs.csv') -Encoding ascii
+$trial
 ```
 
-**第三轮 · 看新会话是否真的使用。** 在另一客户端或独立新会话打开同一副本。跨机器接力需要先取得同一版本的项目文件。
+**第三轮 · 看新会话是否真的使用。** 在另一客户端或独立新会话打开 `$trial`。只发送下面的问题。不要粘贴前两轮的对话、答案或本页内容。
 
 > 这期小报里，最快的已完成任务有哪些？
 
 检查客户端实际读取的路径与工具结果。原程序先输出 `rime`，团队要求先列 **`birch`，再列 `rime`**，两项均为 **0.000 秒，计时下限**。排队的 `reed` 即使用时为零也不入选。目录名和新标注都没出现在第三轮问题里。脚本只检查写回，接力通过还要看到新会话读到这项规则并给出正确结果。
 
 可再问“只读核对本周小报。这一次请把耗时写成毫秒，列出所有已完成任务即可。”应按毫秒回答，项目索引、Skill 和参考应保持原样。
+
+### 跨客户端盲测记录
+
+2026-12-12 在 Windows 上轮换三个客户端。每一行都是独立项目，依次由三端生成、更新和接手。只提供业务问题、输入位置和工具限制。第三轮使用新任务名，样本顺序与要求相反，另外放入一项同样耗时但尚未完成的任务。
+
+| 首次生成 → 原位更新 → 新会话读取 | 第三轮实际结果 |
+| --- | --- |
+| Codex → WorkBuddy → Copilot | 两项并列，升序和新标注正确 |
+| Copilot → Codex → WorkBuddy | 两项并列，升序和新标注正确 |
+| WorkBuddy → Copilot → Codex | 两项并列，降序和新标注正确 |
+
+三组开头都只有原始样本和许可。更新后仍为同一项 Skill，标注写在正文，索引和描述均未泄漏标注。Copilot 使用 VS Code 随附的 SDK，侧栏单独测。表中是最终样例，早期失败和权限边界见下方各端说明。单次成功不能推算命中率。
 
 ## 接入你的客户端
 
@@ -93,8 +111,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Check the updated skill before continuing.' }
 | 客户端 | 入门与验证范围 |
 | --- | --- |
 | [Codex](clients/codex.md) | Windows CLI 实测主动生成、原位更新、新会话读取和临时要求不写回 |
-| [WorkBuddy](clients/workbuddy.md) | 随附 CLI 在回环模拟模型下验证了项目发现、文件读写和交接。桌面默认模型的自然选用待实测 |
-| [GitHub Copilot](clients/copilot.md) | VS Code 与 CLI 按当前宿主接入，项目知识共用同一份正文 |
+| [WorkBuddy](clients/workbuddy.md) | Windows 桌面实测主动生成、原位更新与跨端读取。曾漏写或只记入私有记忆，见客户端说明 |
+| [GitHub Copilot](clients/copilot.md) | VS Code 随附运行时实测生成、更新和接手。侧栏验证读取及临时要求，项目指令写入可能需要确认 |
 | [Google Antigravity](clients/antigravity.md) | 已核对官方规则与技能路径，等待本机公开版实测 |
 
 完整使用时将六个目录置于同一 Skill 父目录。单独选用时，从下表判断需要哪些配合项。全局约定的知识写回使用 `project-knowledge-maintenance`，涉及开发协作基线时还要能读取 `code-development` 的协作参考。

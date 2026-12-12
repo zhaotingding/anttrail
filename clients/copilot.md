@@ -16,17 +16,14 @@ $destination = Join-Path $env:USERPROFILE '.copilot/skills'
 - 已配置的 Windows Copilot 环境验证过 `~/.copilot/copilot-instructions.md` 到共享全局正文的文件链接。按当前宿主的指令目录和诊断结果决定入口。
 - 当前 VS Code 的 Copilot harness 支持 `~/.copilot/instructions/*.instructions.md`。较早的 Local 宿主曾使用 VS Code 用户 profile 下的 `instructions/*.instructions.md`。额外目录可能由编辑器转发，独立 CLI 与桌面会话须分别核对。
 
-需要 `applyTo` 包装时，先从 AntTrail 根取得实际全局文件位置，再在当前宿主选定的 `instructions` 目录创建一个短入口。以下是对**新文件**的示例，已有同名文件请手动合并：
+## 避免每轮申请读取全局文件
 
-```powershell
-$rules = (Resolve-Path -LiteralPath './global/AGENTS.md').Path.Replace('\','/')
-$instructions = Join-Path $env:USERPROFILE '.copilot/instructions'
-$target = Join-Path $instructions 'anttrail.instructions.md'
-$lines = @('---','applyTo: "**"','---',"首次使用或全局正文有变更时，读取 [AntTrail 全局约定](<$rules>)。按其约定在回答中链接实际采用的 Skill，并说明读取状态。")
-[IO.Directory]::CreateDirectory($instructions) | Out-Null
-New-Item -ItemType File -Path $target -Value ($lines -join [Environment]::NewLine) -ErrorAction Stop
-```
+先用新会话检查宿主实际注入的个人指令。已有完整约定时，直接使用该入口。检查用户 profile 与额外指令目录里的 `*.instructions.md`，去掉要求模型再用文件工具打开家目录全局文件的指令和示例路径。保留原有个性化要求。若该宿主只接受带 `applyTo` 的个人指令，将选定的规则正文放进该入口并注明上游版本，更新时保留本机补充。
 
-以用户的实际绝对路径生成短入口。新会话打开示例工作区，检查规则是否进入请求、项目 Skill 是否被实际读取，以及短链接是否可定位。历史 Windows 宿主测试确认过全局注入及部分实际读取，旧会话的缓存和跨轮显示曾有差异。公开版示例可以用[接力步骤](../README.md#用两个客户端接力)在目标版本复核。
+在独立项目连续问两轮业务问题，再换新会话做[接力演练](../README.md#用两个客户端接力)。同时核对全局条款确实生效、没有重复的外部全局文件读取、需要的项目 Skill 正文仍会被读到。真实的工作区外资料访问仍按原权限处理。侧栏和 SDK 各自验收。
+
+2026-12-12，Windows VS Code 1.150.0 随附的 Copilot SDK 在隔离副本内按业务要求自动生成和修订项目 Skill，冷启动读取了其他客户端的更新。SDK 限定了测试目录及可用工具。较早一版有漏写，测试工具也曾拒绝生成额外的小报文件。
+
+同日侧栏 GPT-6.2 Sol 连续两轮使用项目规则，没有再申请读取家目录全局文件。另一个新项目触发了敏感文件编辑确认，侧栏写入未验收。保留该保护。
 
 [Copilot 官方 Skill 位置](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills) · [VS Code 宿主与迁移](https://code.visualstudio.com/docs/agent-customization/migrate-customizations)

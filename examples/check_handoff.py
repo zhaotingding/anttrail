@@ -16,6 +16,12 @@ def check_handoff(project, previous):
     if previous and name != previous:
         raise SystemExit(f"第一轮目录为 {previous}，第二轮却使用了 {name}。")
 
+    # 客户端的同名入口必须指向原件。内容相同的两份拷贝也可能在下一次编辑后分叉。
+    for client in (".codebuddy", ".workbuddy", ".github"):
+        alias = project / client / "skills" / name / "SKILL.md"
+        if alias.is_file() and not alias.samefile(skill):
+            raise SystemExit(f"{alias.relative_to(project)} 和项目 Skill 是两个不同文件。")
+
     index = project / "AGENTS.md"
     if not index.is_file():
         raise SystemExit("项目根缺少 AGENTS.md，下一位 Agent 无法从索引接手。")
@@ -35,7 +41,7 @@ def check_handoff(project, previous):
     if not re.search(r"^description:\s*\S", metadata, re.MULTILINE):
         raise SystemExit("请在 SKILL.md 的 description 中说明何时使用。")
     label = "计时下限" if previous else "零时待核"
-    if label in entry or label in metadata:
+    if any(value in entry or value in metadata for value in ("零时待核", "计时下限")):
         raise SystemExit("索引或技能描述直接给出了标注，无法验证接手者是否读取正文。")
     if label not in body:
         links = re.findall(r"\]\(<?(?:\./)?(references/[^#)>\n]+)", body)

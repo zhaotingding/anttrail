@@ -29,6 +29,8 @@ Windows 上有版本也会从 `CODEX_HOME/skills` 发现个人技能。若你的
 
 2026-12-12，Windows CLI 0.177.1 的独立会话在隔离副本中验证了首页三轮。前两轮用 `--approve-for-me`，生成 `weekly-report` 及索引，再原位更新。只读新会话读取新版正文后按团队顺序、单位与新标注回答。同一问题和数据，去掉项目索引与 Skill 的对照会话按输入顺序给出毫秒值，未给出新标注。另一次临时改用毫秒的请求未改变项目知识。
 
-本版在 Windows 的 Codex CLI `0.171.0-alpha.13.2` 用隔离配置实测。把六个公开 Skill 联接到临时 `CODEX_HOME/skills` 后，六个条目的描述与真实目标、示例项目 Skill、全局和项目规则正文都进入原生输入。只在临时用户目录的 `.agents/skills` 放置联接时，该隔离试验只列出了项目 Skill。不同 Windows 用户目录解析与版本按使用者当前客户端复核。
+同日与其他客户端轮换做[小报盲测](../README.md#跨客户端盲测记录)。在本机用户临时目录中，只读沙箱曾无法访问测试副本。把同一组输入放到沙箱可读的独立目录、保持只读后，新会话成功读取更新后的 Skill 和原始数据。先核实目录可读，避免将权限错误计为选用失败。
+
+较早版本在 Windows 的 Codex CLI `0.171.0-alpha.13.2` 用隔离配置实测。把六个公开 Skill 联接到临时 `CODEX_HOME/skills` 后，六个条目的描述与真实目标、示例项目 Skill、全局和项目规则正文都进入原生输入。只在临时用户目录的 `.agents/skills` 放置联接时，该隔离试验只列出了项目 Skill。不同 Windows 用户目录解析与版本按使用者当前客户端复核。
 
 [官方全局与项目规则](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [官方本地 Skill 发现位置](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
