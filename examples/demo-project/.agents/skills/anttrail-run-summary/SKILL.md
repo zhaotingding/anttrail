@@ -1,12 +1,12 @@
 ---
 name: anttrail-run-summary
-description: 在用时小报示例项目中生成或解释运行用时，或记录已经用示例验证的报表口径时使用。
+description: 生成或复核用时小报，判断哪些任务已完成、谁最快、如何处理并列或零耗时，以及维护团队的报表口径时使用。
 ---
 
 # 运行用时小报
 
-从项目根运行 `python report.py`，按[字段约定](references/fields.md)解释结果。报告结论时用实际行名和数值，并把本次读过的来源以短链接列出。
+先读[字段约定](references/fields.md)，从项目根运行 `python report.py` 核对本期结果。按团队口径回答，给出实际任务名、用时和本次读取的来源链接。区分程序的原始输出和团队约定的展示方式。
 
-如果用户要求保存经验证的口径，先核对字段约定是否已有等价条目。将有证据的新约定写回同一参考，并指出复核它的输入和命令，供下一位 Agent 使用。
+获批执行中确认新的长期口径时，直接在字段约定中更新同一条规则，附上复核依据。等价条目复用，临时要求只用于当次回答。写后检查原链接可达、新内容可读。
 
 原作 [AntTrail（蚁径）](https://github.com/zhaotingding/anttrail) · [zhaotingding](https://github.com/zhaotingding) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [交流](https://github.com/zhaotingding/anttrail/issues)

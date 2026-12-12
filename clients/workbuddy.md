@@ -17,16 +17,20 @@ $destination = Join-Path $env:USERPROFILE '.workbuddy/skills'
 
 官方项目指南列出 `.codebuddy/skills/` 与 `.codebuddy/rules/`，并说明与项目 `AGENTS.md` 的兼容关系。部分桌面版本还有 `.workbuddy/skills/` 的目录展示入口。团队提交的是 `.agents/skills/` 下的项目正文；本地按实际发现结果补入口。先在一个示例工作区试，不替换整个已有技能目录。
 
-采用首页创建的 `$demo` 与 `$anttrail`，为工作副本里的真实 Skill 建立项目入口：
+完成首页第一轮后，在保留 `$demo` 与 `$anttrail` 的 PowerShell 中运行以下命令。它取出这次实际生成的唯一项目 Skill。使用仓库预置示例时，先将 `$demo` 指向该示例的独立副本。
 
 ```powershell
-$skill = Join-Path $demo '.agents/skills/anttrail-run-summary'
-& (Join-Path $anttrail 'clients/link-skill.ps1') -Source $skill -Destination (Join-Path $demo '.codebuddy/skills')
+$skills = @(Get-ChildItem -LiteralPath (Join-Path $demo '.agents/skills') -Directory -ErrorAction Stop |
+    Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') -PathType Leaf })
+if ($skills.Count -ne 1) { throw 'Check the project index and select one skill directory.' }
+& (Join-Path $anttrail 'clients/link-skill.ps1') -Source $skills[0].FullName -Destination (Join-Path $demo '.codebuddy/skills')
 ```
 
-在桌面选择该工作副本，新建任务，查看技能目录是否出现 `anttrail-run-summary`。若当前桌面另从 `.workbuddy/skills` 取项目条目，仅在需要时为同一来源补该入口，确认它指向工作副本。给第一位 Agent 首页的写回请求，核对更新落在副本的 `references/fields.md`。然后用另一个客户端在同一副本开启新的会话。
+在桌面选择该工作副本，新建任务，核对技能目录中的名称与第一轮生成的 `name`。若当前桌面另从 `.workbuddy/skills` 取项目条目，仅在需要时为同一来源补该入口。执行首页第二轮时，核对更新落在原项目 Skill 或它引用的文件中。第三轮换新会话，查看实际读取记录和回答。预置示例才使用固定名称 `anttrail-run-summary` 及其 `references/fields.md`。
 
 ## 验证范围
+
+2026-12-12 在 Windows WorkBuddy 5.12.3 随附 CLI 2.181.0 中，使用隔离配置和本机回环模拟模型，确认全局约定、项目索引与技能目录进入请求。按上面的命令接入 Codex 实际生成的 `weekly-report` 后，初始请求只包含任务描述，调用 `Read` 后才读到“计时下限”。预置示例也分别读到了正文和字段参考。这里验证的是文件接力与按需读取，工具选择由模拟模型指定。
 
 Windows 桌面 5.9.3 的历史实测覆盖了用户全局规则进入请求、个人与项目 Skill 的读取，以及部分场景的短链接点击。新版桌面默认模型的自然选用与点击显示仍待实测。
 

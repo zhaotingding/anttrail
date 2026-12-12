@@ -17,9 +17,17 @@ $destination = Join-Path $env:USERPROFILE '.agents/skills'
 
 Windows 上有版本也会从 `CODEX_HOME/skills` 发现个人技能。若你的工作配置已经采用该位置，可沿用它。先验证一个来源，再接入其他 Skill。
 
+## 项目写回权限
+
+在 [`workspace-write` 沙箱](https://learn.chatgpt.com/docs/agent-approvals-security)中，项目的 `.agents` 目录可能受只读保护。能修改普通文件或根 `AGENTS.md`，仍可能写不了 Skill。交互会话中根据实际目标核准本次写入。使用 `codex exec` 时，若已选用[自动审批](https://learn.chatgpt.com/docs/developer-commands?surface=cli)，可通过 `--approve-for-me` 交给客户端审查。未接通审批的非交互会话可能直接拒绝请求。
+
+先看项目磁盘上是否生成了索引和正文，再检查工具事件。在 Windows CLI 0.177.1 的隔离演练中，写入被拒时 `codex exec` 仍以 0 退出，`file_change` 的状态为 `failed`。单独将受保护目录的子目录加入 `--add-dir` 还触发了该机 Windows 沙箱的启动错误。保留原审批边界，按实际受阻路径处理。
+
 ## 在项目中验证
 
-打开[用时小报](../examples/demo-project/)的工作副本。新会话中给出 README 的小报问题。若使用 CLI，可在该工作目录运行 `codex debug prompt-input`（支持此诊断的版本），只检查示例 Skill 的名称、描述、路径和项目约定。诊断输出可能包含其他个人指令，应在本地查看。真实选用与回答另从文件读取记录和小报实测判断。
+用[首页冷启动演练](../README.md#用两个客户端接力)验证生成和更新。也可以在[预置小报](../examples/demo-project/)的独立副本中直接验证读取正文与字段参考。支持诊断的 CLI 可在该目录运行 `codex debug prompt-input`，在本地核对技能名称、路径、项目约定和客户端实际提供的描述。若输入只列技能名和路径，继续核对根索引、文件读取记录和最终回答。
+
+2026-12-12，Windows CLI 0.177.1 的独立会话在隔离副本中验证了首页三轮。前两轮用 `--approve-for-me`，生成 `weekly-report` 及索引，再原位更新。只读新会话读取新版正文后按团队顺序、单位与新标注回答。同一问题和数据，去掉项目索引与 Skill 的对照会话按输入顺序给出毫秒值，未给出新标注。另一次临时改用毫秒的请求未改变项目知识。
 
 本版在 Windows 的 Codex CLI `0.171.0-alpha.13.2` 用隔离配置实测。把六个公开 Skill 联接到临时 `CODEX_HOME/skills` 后，六个条目的描述与真实目标、示例项目 Skill、全局和项目规则正文都进入原生输入。只在临时用户目录的 `.agents/skills` 放置联接时，该隔离试验只列出了项目 Skill。不同 Windows 用户目录解析与版本按使用者当前客户端复核。
 

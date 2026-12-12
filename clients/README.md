@@ -4,17 +4,17 @@
 
 ## Windows 安装一个 Skill
 
-从 AntTrail 根打开 PowerShell，按对应客户端指南设置 `$destination`。先预览，再安装。
+从 AntTrail 根打开 PowerShell，先在同一窗口执行对应客户端指南中的 `$destination` 赋值，再预览并安装。下例接入首页演练需要的知识维护 Skill。
 
 ```powershell
 $anttrail = (Resolve-Path -LiteralPath '.').Path
-$destination = Join-Path $env:USERPROFILE '.agents/skills'  # Codex 文档路径，其他客户端见各自指南
-$source = Join-Path $anttrail 'skills/html-tutorial'
+if (-not $destination) { throw 'Set $destination using the client guide first.' }
+$source = Join-Path $anttrail 'skills/project-knowledge-maintenance'
 & ./clients/link-skill.ps1 -Source $source -Destination $destination -WhatIf
 & ./clients/link-skill.ps1 -Source $source -Destination $destination
 ```
 
-工具在目标位置创建一个和技能同名的目录联接。目标已有真实目录或指向另一来源时，它停止并保留原内容。再次安装同一目标会复用已有联接。要装全部六项，在已确认的目标父目录逐项运行：
+工具在目标位置创建一个和技能同名的目录联接。已有联接指向同一来源，或客户端的整个技能父目录已联接到该来源时，直接复用。检测到同名的其他来源时停止并保留原内容。要装全部六项，在已确认的目标父目录逐项运行。
 
 ```powershell
 Get-ChildItem -LiteralPath (Join-Path $anttrail 'skills') -Directory | ForEach-Object {

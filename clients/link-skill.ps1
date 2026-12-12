@@ -26,10 +26,13 @@ if ($parentPath -eq $sourceDir.FullName -or $parentPath.StartsWith($sourceDir.Fu
 # Keep existing user skills. Repeating a successful install is a no-op.
 $existing = Get-Item -LiteralPath $linkPath -Force -ErrorAction SilentlyContinue
 if ($null -ne $existing) {
-    if ($existing.LinkType -in @('Junction','SymbolicLink')) {
-        $target = @($existing.Target)[0]
+    # Some clients already share the whole skills directory through a junction.
+    $entry = if ($existing.LinkType) { $existing } else { Get-Item -LiteralPath $parentPath -Force }
+    if ($entry.LinkType -in @('Junction','SymbolicLink')) {
+        $target = @($entry.Target)[0]
         if ($target) {
-            if (-not [IO.Path]::IsPathRooted($target)) { $target = Join-Path $parentPath $target }
+            if (-not [IO.Path]::IsPathRooted($target)) { $target = Join-Path (Split-Path -Parent $entry.FullName) $target }
+            if (-not $existing.LinkType) { $target = Join-Path $target $sourceDir.Name }
             if ([IO.Path]::GetFullPath($target) -eq $sourceDir.FullName) { "Already linked: $linkPath"; return }
         }
     }
