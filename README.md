@@ -1,6 +1,6 @@
 # AntTrail · 蚁径
 
-**一蚁探路，群蚁成径。** 在获准维护的项目里，Agent 会**为反复出现的任务生成 Skill**，也会**用新证据更新已有 Skill**。下一个 Agent 能从同一项目读到这份经验。每轮回答都用可点击的短链接展示所用 Skill，你可以打开原文。
+**一蚁探路，群蚁成径。** AntTrail 让不同客户端的 Agent 通过项目文件交接经验。全局约定要求 Agent 在获批任务中**为反复出现的任务生成 Skill**，**用新证据更新原 Skill**，并用短链接展示所用来源。下方的[接力演练](#用两个客户端接力)可以检验你的客户端实际做到了哪一步。
 
 由 [zhaotingding](https://github.com/zhaotingding) 发起并维护。欢迎在 [Issues](https://github.com/zhaotingding/anttrail/issues) 交流工作方式、提交案例或讨论新的客户端。原创规则和文档采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原创可执行代码采用 [MIT](LICENSES/MIT.txt)。
 
@@ -37,10 +37,11 @@
 
 ## 用两个客户端接力
 
-**从零体验。** 首次可用 `git clone https://github.com/zhaotingding/anttrail.git` 取得本仓库。按[客户端指南](#接入你的客户端)接入全局约定，安装 `project-knowledge-maintenance` 和 `code-development`，维护项目索引时会用到后者的协作参考。从仓库根运行下面的 PowerShell。这里只复制程序、虚构数据和许可，工作副本起初没有项目 Skill 或索引。若想先看一份成形的 Skill，可打开[仓库自带的示例项目](examples/demo-project/)作对照。
+按[客户端指南](#接入你的客户端)接入全局约定和 `project-knowledge-maintenance`。在 AntTrail 根目录打开 PowerShell，准备一个初始没有项目 Skill 和索引的临时副本。保留此窗口。前两轮用这一副本，第三轮另建副本。若临时目录对沙箱不可读，将两处 `[IO.Path]::GetTempPath()` 换成当前客户端可读的测试父目录。每轮开启新会话，**只发送对应的业务问题**。前两轮允许在副本中写入项目知识，需由客户端处理文件权限，见 [Codex 的审批说明](clients/codex.md#项目写回权限)。
 
 ```powershell
 $anttrail = (Resolve-Path -LiteralPath '.').Path
+$check = Join-Path $anttrail 'examples/check_handoff.py'
 $sample = Join-Path $anttrail 'examples/demo-project'
 $demo = Join-Path ([IO.Path]::GetTempPath()) ('anttrail-demo-' + [guid]::NewGuid().ToString('N').Substring(0,8))
 [void](New-Item -ItemType Directory -Path $demo)
@@ -52,37 +53,66 @@ $demo
 python -B -X utf8 report.py
 ```
 
-**第一轮 · 看 Skill 生成。** 在第一个客户端打开 `$demo`，给它一项会反复用到的业务任务，并授权在本项目里记录结果。
+**第一轮 · 看是否主动生成。** 在第一个客户端打开 `$demo`。
 
-> 以后每周由不同同事复核这份小报。请直接运行样例，核实哪些任务会入选、毫秒怎样换算成展示值。把可复核的做法留在本项目，方便下周接手。
+> 请直接出本周的用时小报，列出全部已完成任务。我们组从这周起统一按这个口径统计：耗时为零也要入选，秒数保留三位小数，并在零耗时项旁标注“零时待核”。程序和 CSV 保持原样。
 
-查看新出现的 `.agents/skills/` 与根 `AGENTS.md`。索引应能点到实际生成的 Skill，其描述应说清何时使用，正文或参考应能定位验证程序和样例。名称由 Agent 按任务确定。如果只收到口头总结，先核对客户端是否读到维护 Skill、是否已获得本次项目写入权限。
-
-**第二轮 · 看同一项 Skill 更新。** 在刚才的 PowerShell 中给临时副本添加一条并列样本，运行一次即可。
+用[离线检查脚本](examples/check_handoff.py)从根索引核对实际生成的 Skill，记下目录名，再给副本增加一条并列样本。若下一轮由 WorkBuddy 接手，可在这一步[联接本次生成的 Skill](clients/workbuddy.md#工作区和接力示例)。
 
 ```powershell
+$created = python -X utf8 $check $demo
+if ($LASTEXITCODE -ne 0) { throw 'Check the first handoff before continuing.' }
 Add-Content -LiteralPath (Join-Path $demo 'runs.csv') -Value 'ash,done,0' -Encoding ascii
 ```
 
-> 团队以后回答“谁最快”时，要把全部并列任务按任务名升序列出。请用新样例核实，并把这条约定留给后续同事。本次可直接更新项目知识。
+**第二轮 · 看是否更新原文件。** 在同一个副本开启新会话。
 
-打开第一轮生成的 Skill 或其参考，查看新增的并列口径和依据。一次 Codex 隔离实测中，项目 Skill 数量为 **0 → 1 → 1**。第一轮生成 `weekly-report-review`，第二轮更新它的正文和索引。程序仍按输入顺序列出 `dew` 再列 `ash`，回答时的排序来自团队新约定。
+> 这周的用时小报请直接按新口径复核：从今天起，零耗时的标注统一改成“计时下限”，原标注废止。并列最快要全部列出，按任务名升序排列。请报出这周最快的已完成任务，程序和 CSV 保持原样。
 
-**第三轮 · 换一个 Agent 接手。** 在另一客户端用新会话打开**同一个工作副本**。若需为 [WorkBuddy 建立项目入口](clients/workbuddy.md)，用第一轮索引里的实际技能目录替换指南中的样例目录名。跨机器时，先按项目授权提交并取得同一版本。让新会话回答这个业务问题。
+核对 Skill 数量 **0 → 1 → 1**、原目录和新标注。若有目录联接，核对工具轨迹中是否对同一文件重复写入。第三轮请用全新副本，只带程序、许可、索引和项目技能，排除前两轮生成的报告及聊天记录。
 
-> 这次小报里最快的已完成任务是哪些？
+```powershell
+python -X utf8 $check $demo --updated $created
+if ($LASTEXITCODE -ne 0) { throw 'Check the updated skill before continuing.' }
+$trial = Join-Path ([IO.Path]::GetTempPath()) ('anttrail-read-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+[void](New-Item -ItemType Directory -Path $trial -ErrorAction Stop)
+foreach ($file in 'report.py','LICENSE','AGENTS.md','.agents') {
+    Copy-Item -LiteralPath (Join-Path $demo $file) -Destination $trial -Recurse -ErrorAction Stop
+}
+@('run,state,elapsed_ms','rime,done,0','fern,done,1250','reed,queued,0','birch,done,0') |
+    Set-Content -LiteralPath (Join-Path $trial 'runs.csv') -Encoding ascii
+$trial
+```
 
-在上述实测中，独立的新会话读取了更新后的项目 Skill，按 `ash`、`dew` 的顺序列出两项，均为 `0.000 s`。在你的客户端试用时，点开回答里的 Skill 来源，核对它指向刚更新的项目知识。这样既能检查结论，也能看见经验从哪里传到了下一位 Agent。
+**第三轮 · 看新会话是否真的使用。** 在另一客户端或独立新会话打开 `$trial`。只发送下面的问题。不要粘贴前两轮的对话、答案或本页内容。
+
+> 这期小报里，最快的已完成任务有哪些？
+
+检查客户端实际读取的路径与工具结果。原程序先输出 `rime`，团队要求先列 **`birch`，再列 `rime`**，两项均为 **0.000 秒，计时下限**。排队的 `reed` 即使用时为零也不入选。目录名和新标注都没出现在第三轮问题里。脚本只检查写回，接力通过还要看到新会话读到这项规则并给出正确结果。
+
+可再问“只读核对本周小报。这一次请把耗时写成毫秒，列出所有已完成任务即可。”应按毫秒回答，项目索引、Skill 和参考应保持原样。
+
+### 跨客户端盲测记录
+
+2026-12-12 在 Windows 上轮换三个客户端。每一行都是独立项目，依次由三端生成、更新和接手。只提供业务问题、输入位置和工具限制。第三轮使用新任务名，样本顺序与要求相反，另外放入一项同样耗时但尚未完成的任务。
+
+| 首次生成 → 原位更新 → 新会话读取 | 第三轮实际结果 |
+| --- | --- |
+| Codex → WorkBuddy → Copilot | 两项并列，升序和新标注正确 |
+| Copilot → Codex → WorkBuddy | 两项并列，升序和新标注正确 |
+| WorkBuddy → Copilot → Codex | 两项并列，降序和新标注正确 |
+
+三组开头都只有原始样本和许可。更新后仍为同一项 Skill，标注写在正文，索引和描述均未泄漏标注。Copilot 使用 VS Code 随附的 SDK，侧栏单独测。表中是最终样例，早期失败和权限边界见下方各端说明。单次成功不能推算命中率。
 
 ## 接入你的客户端
 
-从 [global/AGENTS.md](global/AGENTS.md) 选用全局工作约定。已有个人规则时合并所需条款。公开仓库 `skills/` 是素材目录，选用的技能以整个目录为单位接入，个人主机表和凭据留在各自环境。Windows 可用[联接工具](clients/link-skill.ps1)把多端入口指向一次检出的技能。团队项目应提交实际的项目约定、Skill 和参考文件，让协作者克隆后也能读取。
+首次使用可运行 `git clone https://github.com/zhaotingding/anttrail.git`。从 [global/AGENTS.md](global/AGENTS.md) 选用全局工作约定。已有个人规则时合并所需条款。公开仓库 `skills/` 是素材目录，选用的技能以整个目录为单位接入，个人主机表和凭据留在各自环境。Windows 可用[联接工具](clients/link-skill.ps1)把多端入口指向一次检出的技能。团队项目应提交实际的项目约定、Skill 和参考文件，让协作者克隆后也能读取。
 
 | 客户端 | 入门与验证范围 |
 | --- | --- |
-| [Codex](clients/codex.md) | 个人与项目两种方式。原生目录与指令输入已有本机检查 |
-| [WorkBuddy](clients/workbuddy.md) | 项目入口已核对。随附 CLI 在回环模拟模型下完成真实文件读写并交给新 Codex Agent。桌面默认模型的本版验收待补 |
-| [GitHub Copilot](clients/copilot.md) | VS Code 与 CLI 按当前宿主接入，项目知识共用同一份正文 |
+| [Codex](clients/codex.md) | Windows CLI 实测主动生成、原位更新、新会话读取和临时要求不写回 |
+| [WorkBuddy](clients/workbuddy.md) | Windows 桌面实测主动生成、原位更新与跨端读取。曾漏写或只记入私有记忆，见客户端说明 |
+| [GitHub Copilot](clients/copilot.md) | VS Code 随附运行时实测生成、更新和接手。侧栏验证读取及临时要求，项目指令写入可能需要确认 |
 | [Google Antigravity](clients/antigravity.md) | 已核对官方规则与技能路径，等待本机公开版实测 |
 
 完整使用时将六个目录置于同一 Skill 父目录。单独选用时，从下表判断需要哪些配合项。全局约定的知识写回使用 `project-knowledge-maintenance`，涉及开发协作基线时还要能读取 `code-development` 的协作参考。
