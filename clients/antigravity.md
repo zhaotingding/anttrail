@@ -1,6 +1,6 @@
 # Google Antigravity
 
-**接入状态为官方文档已核对，公开版尚待本机实测。** 首次验证时记录 App、IDE 或 CLI、版本、操作系统和所选模型。订阅档位可作为实测环境的一项说明。
+**原生发现已有本机审查记录，公开版冷启动盲测待补。** 2026-12-12 的 Antigravity 2.37.0 独立审查记录使用了下述规则引用与技能清单。首次验证时记录当前 App、IDE 或 CLI、版本、操作系统与模型。
 
 ## 安装位置
 
@@ -9,9 +9,32 @@
 | 个人 | `~/.gemini/AGENTS.md` | `~/.gemini/config/skills/<name>/` |
 | 工作区 | 项目根 `AGENTS.md` | `.agents/skills/<name>/` |
 
-Google 也支持其他全局规则位置，已有 `GEMINI.md` 或已有规则时先查当前实际加载的文件，合并选中的约定。上表给出一个最短路径；App、IDE 和 CLI 的附加兼容位置按当前版本查询。
+**直接打开业务项目根。** [默认发现](https://antigravity.google/docs/customization-discovery/)从工作区目录向上查到仓库根，不向下搜索各子项目。打开混合父目录时，即使能读到子项目代码，也不能据此假定它的规则已加载。显式清单可额外指定位置。
 
-Windows 下可按[共用步骤](README.md)接入一个 Skill，先检查实际目录能否识别链接；需要实体目录时复制完整技能包。`$rulePath` 仅在该入口空闲且打算使用共享规则时用于创建文件链接。
+## 推荐使用原生引用和清单
+
+先确认已有的 `GEMINI.md` 或 `AGENTS.md`。只选一个有效入口，保留个人补充。以下假设 AntTrail 存放在 `D:/Tools/anttrail`，请替换为实际路径。
+
+在 `~/.gemini/AGENTS.md` 加入一行[内联引用](https://antigravity.google/docs/rules/)，无需建立系统链接。
+
+```text
+@[AntTrail 全局约定](D:/Tools/anttrail/global/AGENTS.md)
+```
+
+在 `~/.gemini/config/skills.json` 的 `entries` 中合并要用的目录。清单里的 `path` 使用绝对路径，勿写 `~`。`include_only` 限制本条入口，不会关闭其他入口或标准目录。以下仅接入知识维护技能。
+
+```json
+{
+  "entries": [
+    {
+      "path": "D:/Tools/anttrail/skills",
+      "include_only": ["project-knowledge-maintenance"]
+    }
+  ]
+}
+```
+
+若当前宿主不支持上述配置，Windows 下可改用[共用步骤](README.md)接入。已生效的同名入口不重复安装。
 
 ```powershell
 $rulePath = Join-Path $env:USERPROFILE '.gemini/AGENTS.md'

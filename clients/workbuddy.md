@@ -4,31 +4,37 @@ Windows 桌面的用户规则和项目工作区是两处入口。先确定实际
 
 ## 个人规则与 Skill
 
-Windows 本机实践使用 `~/.workbuddy/rules/shared-global.md` 作为指向 AntTrail 全局正文的文件链接。个人 Skill 在 `~/.workbuddy/skills/<name>/` 下逐项接入。从 AntTrail 仓库根按[共用步骤](README.md)选择文件和目录：
+Windows 桌面端可用 `~/.workbuddy/rules/shared-global.md` 接入全局正文。个人 Skill 在 `~/.workbuddy/skills/<name>/` 下逐项接入。从 AntTrail 仓库根按[共用步骤](README.md)选择文件和目录。
 
 ```powershell
 $rulePath = Join-Path $env:USERPROFILE '.workbuddy/rules/shared-global.md'
 $destination = Join-Path $env:USERPROFILE '.workbuddy/skills'
 ```
 
-保留用户已有规则和内置技能。完整约定只维护在一个位置，个性化设置用于当前宿主需要的补充。新会话检查一次真实读取，再分别核对简单问题、需用 Skill 的任务和沿用已读的下一轮。
+**建议同时安装[项目知识补充规则](workbuddy-project.md)。** 桌面盲测早期出现过漏写和只写私有记忆，最终测试使用了该文件的当时版本。先接入 `project-knowledge-maintenance`。目标已存在时仅合并所需条款，保留个人设置。新入口可在仓库根执行以下命令。
 
-若实测长期规则被漏记或只进了 WorkBuddy 私有记忆，可将[项目规则归属](workbuddy-project.md)单独放入 `~/.workbuddy/rules/task-knowledge.md`。先接入个人维护 Skill，保留已有规则和记忆。新会话同时核对规则已注入和项目文件确实更新。
+```powershell
+$extra = Join-Path $env:USERPROFILE '.workbuddy/rules/task-knowledge.md'
+[IO.Directory]::CreateDirectory((Split-Path -Parent $extra)) | Out-Null
+[IO.File]::Copy((Resolve-Path -LiteralPath './clients/workbuddy-project.md').Path, $extra, $false)
+```
+
+另开任务核对全局约定、补充规则及维护技能的实际读取，再到业务项目中检查写回。仅在私有记忆中找到口径不能证明跨端可用。
 
 ## 工作区和接力示例
 
 官方项目指南列出 `.codebuddy/skills/` 与 `.codebuddy/rules/`，并说明与项目 `AGENTS.md` 的兼容关系。部分桌面版本还有 `.workbuddy/skills/` 的目录展示入口。团队提交的是 `.agents/skills/` 下的项目正文；本地按实际发现结果补入口。先在一个示例工作区试，不替换整个已有技能目录。
 
-先试根索引能否直接定位 `.agents/skills/`。需要补客户端入口时，在首页第一轮后运行以下命令。使用预置示例时，将 `$demo` 指向独立副本。
+先试根索引能否直接定位 `.agents/skills/`。需要补入口时，先看当前版本的发现目录。下例采用 Windows 桌面 5.12.3 实测的 `.workbuddy/skills/`。若宿主采用官方项目目录，将最后一行改为 `.codebuddy/skills`。只选一个。在首页第一轮后执行，使用预置示例时，将 `$demo` 指向独立副本。
 
 ```powershell
 $skills = @(Get-ChildItem -LiteralPath (Join-Path $demo '.agents/skills') -Directory -ErrorAction Stop |
     Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') -PathType Leaf })
 if ($skills.Count -ne 1) { throw 'Check the project index and select one skill directory.' }
-& (Join-Path $anttrail 'clients/link-skill.ps1') -Source $skills[0].FullName -Destination (Join-Path $demo '.codebuddy/skills')
+& (Join-Path $anttrail 'clients/link-skill.ps1') -Source $skills[0].FullName -Destination (Join-Path $demo '.workbuddy/skills')
 ```
 
-在桌面新任务中核对实际生成的名称。若宿主使用 `.workbuddy/skills`，按需为同一来源补入口。第二轮比对目录联接目标及工具记录，确认每处改动只写项目原件一次。两个入口都显示新版仍可能发生重复编辑。第三轮换新会话检查读取和回答。
+在桌面新任务中核对实际生成的名称。第二轮检查工具记录，确认每处改动只写项目原件一次。两个入口都显示新版仍可能发生重复编辑。第三轮换新会话检查读取和回答。
 
 ## 验证范围
 
