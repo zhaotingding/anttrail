@@ -9,15 +9,22 @@ from urllib.parse import unquote
 
 
 def has_description(metadata):
-    # 只检查常用的单行值与块标量。空字段不能借用下一项 YAML 的内容。
-    field = re.search(r"^description:[ \t]*(.*)$", metadata, re.MULTILINE)
+    field = re.search(r"^description:", metadata, re.MULTILINE)
     if not field:
         return False
-    value = re.sub(r"(^|\s)#.*", "", field[1]).strip()
-    if re.fullmatch(r"[|>][+-]?", value):
-        rest = metadata[field.end():].splitlines()
-        return next((line for line in rest if line.strip()), "").startswith(" ")
-    return value.lower() not in ("", "null", "~") and bool(value.strip("'\"").strip())
+    # 值可从下一缩进行开始，但不能借用下一项顶层字段。
+    lines = iter(metadata[field.end():].splitlines())
+    for offset, line in enumerate(lines):
+        value = re.sub(r"(^|\s)#.*", "", line).strip()
+        if not value:
+            continue
+        if offset and not line.startswith(" "):
+            return False
+        # 块头可指定缩进和换行处理方式，如 |2- 或 >+2。块头本身不算内容。
+        if re.fullmatch(r"[|>](?:[+-][1-9]?|[1-9][+-]?)?", value):
+            return next((row for row in lines if row.strip()), "").startswith(" ")
+        return value.lower() not in ("null", "~") and bool(value.strip("'\"").strip())
+    return False
 
 
 def linked_paths(markdown):
