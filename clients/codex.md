@@ -4,7 +4,7 @@
 
 | 作用域 | 规则 | Skill 父目录 |
 | --- | --- | --- |
-| 个人 | Codex home 下的 `AGENTS.md`。默认 `~/.codex/AGENTS.md`，自定义 `CODEX_HOME` 时使用该位置 | 当前官方指南列出 `~/.agents/skills/` |
+| 个人 | [Codex home](https://developers.openai.com/codex/guides/agents-md/) 下的 `AGENTS.md`。默认 `~/.codex/AGENTS.md`，自定义 `CODEX_HOME` 时使用该位置 | [官方指南](https://developers.openai.com/codex/skills/)列出 `~/.agents/skills/` |
 | 项目 | 项目根 `AGENTS.md`，有子目录约定时按实际 cwd 加载 | 项目 `.agents/skills/` |
 
 先查看当前配置中的 `AGENTS.override.md` 和 Skill 目录，选一个有效位置。Windows 安装方法见[共用步骤](README.md)。个人规则示例：
@@ -15,7 +15,9 @@ $rulePath = Join-Path $codexRoot 'AGENTS.md'
 $destination = Join-Path $env:USERPROFILE '.agents/skills'
 ```
 
-Windows 上有版本也会从 `CODEX_HOME/skills` 发现个人技能。若你的工作配置已经采用该位置，可沿用它。先验证一个来源，再接入其他 Skill。
+先接入一项，用 `codex debug prompt-input` 在新会话对应的目录核对技能名和路径。若输出使用 `r0` 等别名，结合 `Skill roots` 还原真实路径。只在本地查看，勿发布整份上下文。未发现时将 `$destination` 改为 `Join-Path $codexRoot 'skills'` 再验证，不保留两个生效的同名入口。
+
+2026-12-13，Windows CLI 0.177.1 在独立进程设置临时 `HOME`、`USERPROFILE` 和 `CODEX_HOME` 后，三处使用不同测试技能。只发现 `CODEX_HOME/skills` 和项目 `.agents/skills` 两项，未发现临时家目录那一项。真实用户环境中亦已核对 `CODEX_HOME/skills` 可见。该隔离结果不能排除 Windows 通过其他渠道解析实际家目录。
 
 ## 项目写回权限
 

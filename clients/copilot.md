@@ -8,19 +8,41 @@
 
 ```powershell
 $destination = Join-Path $env:USERPROFILE '.copilot/skills'
+$rulePath = Join-Path $env:USERPROFILE '.copilot/copilot-instructions.md'
 ```
 
 ## 规则入口
 
 - 作为团队约定，把项目正文保存在仓库 `AGENTS.md`。也可按团队已有机制使用 `.github/copilot-instructions.md`，就近定位同一份项目知识。
-- 已配置的 Windows Copilot 环境验证过 `~/.copilot/copilot-instructions.md` 到共享全局正文的文件链接。按当前宿主的指令目录和诊断结果决定入口。
+- 已配置的 Windows Copilot 环境用 `~/.copilot/copilot-instructions.md` 接入共享全局正文。先核对宿主实际发现的个人入口，再按[共用步骤](README.md)选择文件链接或副本。
 - 当前 VS Code 的 Copilot harness 支持 `~/.copilot/instructions/*.instructions.md`。较早的 Local 宿主曾使用 VS Code 用户 profile 下的 `instructions/*.instructions.md`。额外目录可能由编辑器转发，独立 CLI 与桌面会话须分别核对。
 
 ## 避免每轮申请读取全局文件
 
 先用新会话检查宿主实际注入的个人指令。已有完整约定时，直接使用该入口。检查用户 profile 与额外指令目录里的 `*.instructions.md`，去掉要求模型再用文件工具打开家目录全局文件的指令和示例路径。保留原有个性化要求。若该宿主只接受带 `applyTo` 的个人指令，将选定的规则正文放进该入口并注明上游版本，更新时保留本机补充。
 
-在独立项目连续问两轮业务问题，再换新会话做[接力演练](../README.md#用两个客户端接力)。同时核对全局条款确实生效、没有重复的外部全局文件读取、需要的项目 Skill 正文仍会被读到。真实的工作区外资料访问仍按原权限处理。侧栏和 SDK 各自验收。
+侧栏实测还启用了 VS Code 用户 profile 的两份兼容指令，未做移除对照，不能推断所有安装都需要。只有在宿主已注入全局正文、仍反复请求读取或缺少摘要时，才在[当前宿主的指令目录](https://code.visualstudio.com/docs/agent-customization/custom-instructions)按需合并下列最小示例。不要在两个搜索位置重复安装。
+
+`shared-global.instructions.md`
+
+```markdown
+---
+applyTo: "**"
+---
+直接使用宿主已注入的全局约定，不为确认加载而重复打开家目录文件。正文缺失时说明。
+```
+
+`skill-summary.instructions.md`
+
+```markdown
+---
+applyTo: "**"
+---
+每轮开场简述目标、来源和约束。个人与项目 Skill 及参考均列真实名称、链接与读取状态。
+首次或新增显示短路径，后续保留名称链接。未使用时注明，不为展示读取文件。
+```
+
+在独立项目连续问两轮业务问题，再换新会话做[接力演练](../README.md#用两个客户端接力)。核对全局约定确实生效、没有重复申请、项目正文仍可读。工作区外资料的访问保留原权限。侧栏和 SDK 各自验收。
 
 2026-12-12，Windows VS Code 1.150.0 随附的 Copilot SDK 在隔离副本内按业务要求自动生成和修订项目 Skill，冷启动读取了其他客户端的更新。SDK 限定了测试目录及可用工具。较早一版有漏写，测试工具也曾拒绝生成额外的小报文件。
 
