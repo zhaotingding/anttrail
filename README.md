@@ -119,7 +119,7 @@ $trial
 | [Codex](clients/codex.md) | Windows CLI 实测主动生成、原位更新、新会话读取和临时要求不写回 |
 | [WorkBuddy](clients/workbuddy.md) | Windows 桌面实测主动生成、原位更新与跨端读取。曾漏写或只记入私有记忆，见客户端说明 |
 | [GitHub Copilot](clients/copilot.md) | VS Code 随附运行时实测生成、更新和接手。侧栏验证读取及临时要求，项目指令写入可能需要确认 |
-| [Google Antigravity](clients/antigravity.md) | 已有原生规则和技能发现的实机审查记录，公开版冷启动盲测待补 |
+| [Google Antigravity](clients/antigravity.md) | 已配置环境中实测生成、原位更新和按索引接手。跨盘路径及注册为 Project 后的自动发现待验证 |
 
 完整使用时将六个目录置于同一 Skill 父目录。单独选用时，从下表判断需要哪些配合项。全局约定的知识写回使用 `project-knowledge-maintenance`，涉及开发协作基线时还要能读取 `code-development` 的协作参考。
 
