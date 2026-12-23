@@ -1,5 +1,7 @@
 # Google Antigravity
 
+默认按[安装指南](../INSTALL.md)接入完整全局正文和六项技能。已有共享原件时可使用本页的原生引用，避免重复安装。
+
 **Windows 验证范围。** 2026-12-02 的 2.37.0 接入记录使用 `~/` 引用全局规则，`skills.json` 使用同卷绝对路径。2026-12-18 的 2.42.0 独立审查在已有个人配置下验证了项目 Skill 的生成、原位更新和新会话按索引接手。跨盘路径和注册为 Project 后的技能自动发现尚未实测。
 
 ## 安装位置
@@ -23,14 +25,17 @@
 
 相对路径从引用文件所在目录解析。在 App 的 `Customizations → Installed → Skills & Rules` 中筛选 `Rules`，预览全局规则，确认可见《全局工作约定》正文。若只看到引用行，请核对路径，改用 `~/`、相对路径或[共用步骤](README.md)中的副本方案。
 
-在 `~/.gemini/config/skills.json` 的 `entries` 中合并技能目录。[清单路径](https://antigravity.google/docs/customization-discovery/)支持绝对路径和 `~/`。下例只从该目录引入知识维护技能，其他入口仍然有效。若当前版本未展开 `~/`，请将 `path` 换成实际的同卷绝对路径。
+在 `~/.gemini/config/skills.json` 的 `entries` 中合并技能目录。[清单路径](https://antigravity.google/docs/customization-discovery/)支持绝对路径和 `~/`。下例只从该目录引入 AntTrail 六项技能，其他入口仍然有效。若当前版本未展开 `~/`，请将 `path` 换成实际的同卷绝对路径。
 
 ```json
 {
   "entries": [
     {
       "path": "~/anttrail/skills",
-      "include_only": ["project-knowledge-maintenance"]
+      "include_only": [
+        "code-development", "html-tutorial", "llm-api-integration",
+        "project-knowledge-maintenance", "server-cluster", "server-training"
+      ]
     }
   ]
 }

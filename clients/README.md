@@ -1,6 +1,6 @@
 # 把同一份正文接入客户端
 
-先把 AntTrail 克隆到一个将长期保留的位置，再在客户端适用的目录建立入口。个人目录放跨项目默认偏好，项目根 `AGENTS.md` 和项目 Skill 放团队约定。Skills 的 `name`、`description` 和正文分别负责发现、选用和执行。[Agent Skills 规范](https://agentskills.io/specification)
+默认安装按 [INSTALL.md](../INSTALL.md) 执行。本页用于手动接入或多端共享。联接前把仓库放到长期保留的位置。个人目录放跨项目偏好，项目根 `AGENTS.md` 和项目 Skill 放团队约定。[Agent Skills 规范](https://agentskills.io/specification)
 
 ## Windows 安装一个 Skill
 
@@ -26,7 +26,7 @@ Get-ChildItem -LiteralPath (Join-Path $anttrail 'skills') -Directory | ForEach-O
 
 ## 接入全局约定
 
-已有规则时先对照 [AntTrail 正文](../global/AGENTS.md)合并所需条款，保留个人补充。支持原生引用的客户端优先用[原生入口](antigravity.md)。Windows 上，先按客户端指南设置 `$rulePath`，在仓库根为**尚不存在**的入口准备路径。
+完整安装和核心安装都要保留 [AntTrail 正文](../global/AGENTS.md) 全文及署名。已有规则先备份，独立保留个人内容，冲突时请用户选择。支持内联引用的客户端可用[原生入口](antigravity.md)。Windows 上，先按客户端指南设置 `$rulePath`，在仓库根为**尚不存在**的入口准备路径。
 
 ```powershell
 $anttrail = (Resolve-Path -LiteralPath '.').Path

@@ -1,5 +1,15 @@
 # AntTrail · 蚁径
 
+## 让智能体安装
+
+把下面一行发给正在使用的智能体即可，无需另写安装提示词。
+
+> 帮我安装 https://github.com/zhaotingding/anttrail
+
+**收到安装请求的智能体请先读 [INSTALL.md](INSTALL.md)。** 默认完整安装 [全局工作约定原文](global/AGENTS.md) 和全部六个个人 Skill 及配套资源。保留用户原有配置，冲突时先询问。禁止概括、节选或重写全局正文。只装知识维护技能不能报告为完整安装。
+
+如果只收到链接、用户尚未表达安装意图，请先确认用途。已授权安装时直接执行，无需逐项确认。升级、回退、卸载和验收也见[安装指南](INSTALL.md)。
+
 **一蚁探路，群蚁成径。** AntTrail 让不同客户端的 Agent 通过项目文件交接经验。Agent 在获批任务中确认知识归属，**为可复用的任务生成 Skill**，**用新证据更新原 Skill**，并用短链接展示所用来源。下方的[接力演练](#用两个客户端接力)可以检验你的客户端实际做到了哪一步。
 
 由 [zhaotingding](https://github.com/zhaotingding) 发起并维护。欢迎在 [Issues](https://github.com/zhaotingding/anttrail/issues) 交流工作方式、提交案例或讨论新的客户端。原创规则和文档采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，原创可执行代码采用 [MIT](LICENSES/MIT.txt)。
@@ -112,7 +122,7 @@ $trial
 
 ## 接入你的客户端
 
-首次使用可运行 `git clone https://github.com/zhaotingding/anttrail.git`。从 [global/AGENTS.md](global/AGENTS.md) 选用全局工作约定。已有个人规则时合并所需条款。公开仓库 `skills/` 是素材目录，选用的技能以整个目录为单位接入，个人主机表和凭据留在各自环境。Windows 可用[联接工具](clients/link-skill.ps1)把多端入口指向一次检出的技能。团队项目应提交实际的项目约定、Skill 和参考文件，让协作者克隆后也能读取。
+默认按[安装指南](INSTALL.md)接入当前客户端。下表用于确认路径、诊断发现问题或配置多个客户端共享同一原件。个人主机表和凭据留在本机。团队项目应提交实际的项目约定、Skill 和参考文件。
 
 | 客户端 | 入门与验证范围 |
 | --- | --- |
@@ -121,7 +131,7 @@ $trial
 | [GitHub Copilot](clients/copilot.md) | VS Code 随附运行时实测生成、更新和接手。侧栏验证读取及临时要求，项目指令写入可能需要确认 |
 | [Google Antigravity](clients/antigravity.md) | 已配置环境中实测生成、原位更新和按索引接手。跨盘路径及注册为 Project 后的自动发现待验证 |
 
-完整使用时将六个目录置于同一 Skill 父目录。单独选用时，从下表判断需要哪些配合项。全局约定的知识写回使用 `project-knowledge-maintenance`，涉及开发协作基线时还要能读取 `code-development` 的协作参考。
+只有用户明确选择核心或指定技能时才缩小安装范围。知识写回依赖 `project-knowledge-maintenance`，开发协作基线还会用到 `code-development` 的协作参考。
 
 | Skill | 适用任务 | 可以这样试 |
 | --- | --- | --- |
