@@ -162,7 +162,7 @@ def run(args):
         current = read(path)
         before, after = previous.get(key), desired.get(key)
         if args.check:
-            if current is None or (after not in current if key == GLOBAL else current != after):
+            if current is None or (current.count(after) != 1 if key == GLOBAL else current != after):
                 missing.append(str(path))
             continue
         if key == GLOBAL:
@@ -175,7 +175,9 @@ def run(args):
                     after = None
             else:
                 user = current or ""
-                if any(x in user for x in (BEGIN, END, "# AntTrail 项目知识维护", "# 全局工作约定")):
+                # A common heading by itself can belong to the user's own rules.
+                legacy = "# 全局工作约定" in user and "project-knowledge-maintenance" in user
+                if legacy or any(x in user for x in (BEGIN, END, "# AntTrail 项目知识维护", "@[AntTrail")):
                     raise ValueError(f"已有完整或改编的 AntTrail 规则，需先核对，禁止重复叠加：{path}")
                 after = user + section(after)
             needs_review = bool(user.strip()) and before != desired.get(key) and key in desired

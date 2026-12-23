@@ -31,7 +31,7 @@ class InstallTests(unittest.TestCase):
         return result.stdout if success else result.stderr
 
     def test_full_and_personal(self):
-        original = "我的语言偏好\r\n".encode()
+        original = "# 全局工作约定\r\n我的语言偏好\r\n".encode()
         self.rule.write_bytes(original)
         self.cli()
         self.cli("--apply", success=False)
@@ -107,7 +107,20 @@ class InstallTests(unittest.TestCase):
 
     def test_modified_managed_content(self):
         self.cli("--apply")
+        original = self.rule.read_bytes()
+        self.rule.write_bytes(original + original)
+        self.cli("--check", success=False)
         self.rule.write_bytes(b"abbreviated")
         for action in ("--check", "--apply", "--uninstall", "--rollback"):
             self.cli(action, success=False)
             self.assertEqual(self.rule.read_bytes(), b"abbreviated")
+
+    def test_preserve_modified_skill_during_uninstall(self):
+        self.cli("--apply")
+        with patch.dict(os.environ, self.env):
+            _, _, skills = install.layout("codex")
+        resource = skills / "server-cluster/references/hosts.md"
+        resource.write_bytes(b"local settings")
+        self.cli("--uninstall", success=False)
+        self.assertEqual(resource.read_bytes(), b"local settings")
+        self.assertTrue(self.rule.is_file())
